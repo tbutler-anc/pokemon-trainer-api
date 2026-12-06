@@ -4,7 +4,8 @@
 
 from fastapi import FastAPI, HTTPException
 # Added during Week 8 Lab
-from pydantic import BaseModel
+#from pydantic import BaseModel
+from pydantic import BaseModel, Field
 # Added during Week 9 Lab
 import sqlite3
 
@@ -69,21 +70,35 @@ app = FastAPI(
 # The Trainer model describes the information a new trainer must include.
 # FastAPI checks every incoming request against this model automatically.
 # There is no id field, because your API assigns the id for you.
+#class Trainer(BaseModel):
+#    name: str
+#    hometown: str
+#    badges: int
+#    favorite_pokemon: str
+
+#Added for Final Project
 class Trainer(BaseModel):
-    name: str
-    hometown: str
-    badges: int
-    favorite_pokemon: str
+    name: str = Field(min_length=1, description="The trainer's name")
+    hometown: str = Field(min_length=1, description="Where the trainer is from")
+    badges: int = Field(ge=0, description="Number of gym badges earned (cannot be negative)")
+    favorite_pokemon: str = Field(min_length=1, description="The trainer's favorite Pokémon")
+
 
 # Added During Week 11 Lab
 # The Pokemon model describes the information needed to add a Pokémon to a team.
 # nickname is optional. If it is left out, it is stored as None.
-class Pokemon(BaseModel):
-    pokemon_name: str
-    pokemon_type: str
-    level: int
-    nickname: str | None = None
+#class Pokemon(BaseModel):
+#    pokemon_name: str
+#    pokemon_type: str
+#    level: int
+#    nickname: str | None = None
 
+#Added fot Final Project
+class Pokemon(BaseModel):
+    pokemon_name: str = Field(min_length=1, description="The Pokémon's name")
+    pokemon_type: str = Field(min_length=1, description="The Pokémon's type, such as Electric")
+    level: int = Field(ge=1, le=100, description="The Pokémon's level, from 1 to 100")
+    nickname: str | None = Field(default=None, description="An optional nickname")
 
 # Endpoint 1: the home page of your API.
 # A GET request to "/" returns a welcome message.
